@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#121212">
-  <meta name="description" content="Анна Черeухина — аналитик, интегратор ИИ-решений и участник проектов на стыке технологий, бизнеса и общественных инициатив">
-  <title>Анна Черeухина — аналитика, ИИ и цифровые решения</title>
+  <meta name="description" content="Анна Череухина — аналитик, интегратор ИИ-решений и участник проектов на стыке технологий, бизнеса и общественных инициатив">
+  <title>Анна Череухина — аналитика, ИИ и цифровые решения</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
@@ -13,8 +13,8 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="wordmark" href="#top" aria-label="Анна Черeухина — наверх">АЧ<span>·</span></a>
-    <nav class="header-nav" aria-label="Навигация по разделам">
+    <a class="wordmark" href="#top" aria-label="Анна Череухина — наверх">АЧ<span>·</span></a>
+    <nav class="header-nav" id="siteNav" aria-label="Навигация по разделам">
       <a href="#about">Обо мне</a>
       <a href="#achievements">Опыт</a>
       <a href="#skills">Навыки</a>
@@ -22,6 +22,11 @@
       <a href="#contact">Контакты</a>
     </nav>
     <a class="header-link" href="#contact">Обсудить проект <span aria-hidden="true">↗</span></a>
+    <button class="burger" id="burgerBtn" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Открыть меню">
+      <span class="burger-line"></span>
+      <span class="burger-line"></span>
+      <span class="burger-line"></span>
+    </button>
   </header>
 
   <main>
@@ -78,7 +83,7 @@
         </div>
         <div class="about-text">
           <p class="intro">Работаю как независимый интегратор на no-code платформах: помогаю автоматизировать процессы, собирать рабочие решения и внедрять ИИ-агентов в задачи бизнеса Обучение фулл-стек анализу помогает смотреть на проект сразу с нескольких сторон — через цели, процессы, технологии и опыт пользователей</p>
-          <div class="about-signature">Анна Черeухина <span>·</span> аналитик и интегратор</div>
+          <div class="about-signature">Анна Череухина <span>·</span> аналитик и интегратор</div>
         </div>
       </div>
       <div class="values-row">
@@ -171,10 +176,10 @@
           <figure class="portrait-frame">
             <div class="portrait-line-frame" aria-hidden="true"></div>
             <div class="portrait-placeholder">
-              <img class="portrait-image" id="annaPhoto" src="anna-photo.webp" alt="Портрет Анны Черeухиной">
+              <img class="portrait-image" id="annaPhoto" src="anna-photo.webp" alt="Портрет Анны Череухиной">
               <span class="portrait-star">✳</span>
               <span class="portrait-placeholder-title">АННА<br>ЧЕРЕУХИНА</span>
-              <span class="portrait-placeholder-note">ДОБАВЬТЕ ФАЙЛ anna-photo.jpg</span>
+              <span class="portrait-placeholder-note">ДОБАВЬТЕ ФАЙЛ anna-photo.webp</span>
             </div>
           </figure>
         </div>
@@ -220,6 +225,29 @@
       <h2 class="contact-heading">Есть идея?<br><em>Давайте зажжём</em></h2>
       <p>Если вам нужны аналитика, автоматизация, no-code решение или внедрение ИИ — буду рада обсудить задачу и найти подходящий путь</p>
       <a class="contact-email" href="mailto:cereuhinaanna79@gmail.com">cereuhinaanna79@gmail.com <span>↗</span></a>
+
+      <form class="feedback-form" id="feedbackForm" novalidate>
+        <h3 class="feedback-title">Оставить отзыв</h3>
+        <div class="feedback-row">
+          <label class="feedback-field">
+            <span>Имя</span>
+            <input type="text" name="name" id="fbName" autocomplete="name" required minlength="2" placeholder="Как к вам обращаться">
+          </label>
+          <label class="feedback-field">
+            <span>Email</span>
+            <input type="email" name="email" id="fbEmail" autocomplete="email" required placeholder="name@example.com">
+          </label>
+        </div>
+        <label class="feedback-field">
+          <span>Ваш отзыв о сайте</span>
+          <textarea name="message" id="fbMessage" rows="4" required minlength="5" maxlength="1000" placeholder="Что понравилось, что можно улучшить"></textarea>
+        </label>
+        <input class="feedback-trap" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="feedback-actions">
+          <button class="feedback-submit" id="feedbackSubmit" type="submit">Отправить отзыв</button>
+          <p class="feedback-status" id="feedbackStatus" role="status" aria-live="polite"></p>
+        </div>
+      </form>
       <div class="contact-bottom"><span>АННА ЧЕРЕУХИНА</span><span>АНАЛИТИКА · ИИ · ПРОЕКТЫ</span><a href="#top">НАВЕРХ ↑</a></div>
     </section>
   </main>
