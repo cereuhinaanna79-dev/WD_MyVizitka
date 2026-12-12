@@ -162,5 +162,149 @@
     }
   });
 
+  /* =====================================================
+     ЛР №8 (DOM): шапка, меню навигации, бургер, кнопки
+     ===================================================== */
+  const header = document.querySelector('.site-header');
+  const burger = document.getElementById('burgerBtn');
+  const nav = document.getElementById('siteNav');
+  const navLinks = nav ? nav.querySelectorAll('a[href^="#"]') : [];
+
+  // Шапка получает тёмный фон, когда страницу прокрутили
+  const onScroll = () => {
+    if (header) header.classList.toggle('is-scrolled', window.scrollY > 40);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Бургер-меню: открыть / закрыть
+  const setMenu = (open) => {
+    if (!burger || !nav) return;
+    nav.classList.toggle('is-open', open);
+    burger.classList.toggle('is-open', open);
+    burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+  };
+
+  burger?.addEventListener('click', () => {
+    setMenu(!nav.classList.contains('is-open'));
+  });
+
+  // Меню закрывается: при клике на пункт, по Escape, при клике вне меню, при расширении окна
+  navLinks.forEach((link) => link.addEventListener('click', () => setMenu(false)));
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') setMenu(false);
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!nav || !burger) return;
+    if (!nav.contains(event.target) && !burger.contains(event.target)) setMenu(false);
+  });
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 900) setMenu(false);
+  });
+
+  // Подсветка пункта меню текущего раздела
+  const sectionIds = Array.from(navLinks).map((a) => a.getAttribute('href').slice(1));
+  const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
+
+  if ('IntersectionObserver' in window && sections.length) {
+    const navObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          navLinks.forEach((a) => {
+            a.classList.toggle('is-active', a.getAttribute('href') === `#${entry.target.id}`);
+          });
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    sections.forEach((section) => navObserver.observe(section));
+  }
+
+  // Обработчик на все интерактивные кнопки: короткая анимация нажатия
+  const pressTargets = document.querySelectorAll(
+    '.button-modern, .header-link, .burger, .feedback-submit, .spark-hud, .spark-btn-primary, .spark-btn-secondary'
+  );
+  pressTargets.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      btn.classList.remove('is-pressed');
+      void btn.offsetWidth; // перезапуск анимации
+      btn.classList.add('is-pressed');
+    });
+    btn.addEventListener('animationend', () => btn.classList.remove('is-pressed'));
+  });
+
+  /* =====================================================
+     ЛР №9 (асинхронность): форма обратной связи → getform.io
+     ===================================================== */
+  // Вставьте сюда свой адрес из личного кабинета getform.io, например: 'https://getform.io/f/abc123'
+  const GETFORM_ENDPOINT = 'https://getform.io/f/YOUR_FORM_ID';
+
+  const form = document.getElementById('feedbackForm');
+  const statusEl = document.getElementById('feedbackStatus');
+  const submitBtn = document.getElementById('feedbackSubmit');
+
+  const setStatus = (text, type) => {
+    if (!statusEl) return;
+    statusEl.textContent = text;
+    statusEl.classList.remove('is-ok', 'is-error');
+    if (type) statusEl.classList.add(`is-${type}`);
+  };
+
+  // Простая проверка полей; возвращает true, если всё заполнено верно
+  const validateForm = () => {
+    let valid = true;
+    form.querySelectorAll('input[required], textarea[required]').forEach((field) => {
+      const wrapper = field.closest('.feedback-field');
+      const ok = field.value.trim().length > 0 && field.checkValidity();
+      wrapper?.classList.toggle('is-invalid', !ok);
+      if (!ok) valid = false;
+    });
+    return valid;
+  };
+
+  form?.addEventListener('input', (event) => {
+    event.target.closest('.feedback-field')?.classList.remove('is-invalid');
+  });
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    if (!validateForm()) {
+      setStatus('Проверьте, пожалуйста, имя, email и текст отзыва', 'error');
+      return;
+    }
+
+    if (GETFORM_ENDPOINT.includes('YOUR_FORM_ID')) {
+      setStatus('Не указан адрес формы getform.io (константа GETFORM_ENDPOINT в script.js)', 'error');
+      return;
+    }
+
+    submitBtn.disabled = true;
+    setStatus('Отправляем…');
+
+    try {
+      const response = await fetch(GETFORM_ENDPOINT, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: new FormData(form)
+      });
+
+      if (!response.ok) throw new Error(`Ошибка сервера: ${response.status}`);
+
+      form.reset();
+      setStatus('Спасибо за отзыв! Он уже у меня', 'ok');
+    } catch (error) {
+      console.error('Не удалось отправить отзыв:', error);
+      setStatus('Не получилось отправить. Попробуйте ещё раз чуть позже', 'error');
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
   updateHud();
 })();
