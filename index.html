@@ -20,12 +20,20 @@
       <a href="#skills">Навыки</a>
       <a href="#beyond">Вне работы</a>
       <a href="#contact">Контакты</a>
+      <span class="nav-menu-glow" aria-hidden="true"></span>
+      <span class="nav-decor" aria-hidden="true">
+        <img class="nav-decor-cvet nav-cvet-1" src="cvet.png" alt="">
+        <img class="nav-decor-cvet nav-cvet-2" src="cvet.png" alt="">
+        <img class="nav-decor-cvet nav-cvet-3" src="cvet.png" alt="">
+        <img class="nav-decor-cvet nav-cvet-4" src="cvet.png" alt="">
+        <img class="nav-decor-cvet nav-cvet-5" src="cvet.png" alt="">
+      </span>
     </nav>
     <a class="header-link" href="#contact">Обсудить проект <span aria-hidden="true">↗</span></a>
-    <button class="burger" id="burgerBtn" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Открыть меню">
-      <span class="burger-line"></span>
-      <span class="burger-line"></span>
-      <span class="burger-line"></span>
+    <button class="burger" id="burgerBtn" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="siteNav">
+      <span class="burger-line" aria-hidden="true"></span>
+      <span class="burger-line" aria-hidden="true"></span>
+      <span class="burger-line" aria-hidden="true"></span>
     </button>
   </header>
 
@@ -227,27 +235,36 @@
       <a class="contact-email" href="mailto:cereuhinaanna79@gmail.com">cereuhinaanna79@gmail.com <span>↗</span></a>
 
       <form class="feedback-form" id="feedbackForm" novalidate>
-        <h3 class="feedback-title">Оставить отзыв</h3>
+        <h3 class="feedback-title">Обратная связь</h3>
         <div class="feedback-row">
           <label class="feedback-field">
             <span>Имя</span>
-            <input type="text" name="name" id="fbName" autocomplete="name" required minlength="2" placeholder="Как к вам обращаться">
+            <input type="text" name="name" placeholder="Ваше имя" required>
           </label>
           <label class="feedback-field">
             <span>Email</span>
-            <input type="email" name="email" id="fbEmail" autocomplete="email" required placeholder="name@example.com">
+            <input type="email" name="email" placeholder="name@example.com" required>
           </label>
         </div>
         <label class="feedback-field">
-          <span>Ваш отзыв о сайте</span>
-          <textarea name="message" id="fbMessage" rows="4" required minlength="5" maxlength="1000" placeholder="Что понравилось, что можно улучшить"></textarea>
+          <span>Отзыв или сообщение</span>
+          <textarea name="message" placeholder="Поделитесь впечатлением о сайте или задайте вопрос" required></textarea>
         </label>
         <input class="feedback-trap" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="feedback-actions">
-          <button class="feedback-submit" id="feedbackSubmit" type="submit">Отправить отзыв</button>
+          <button class="feedback-submit" id="feedbackSubmit" type="submit">Отправить</button>
           <p class="feedback-status" id="feedbackStatus" role="status" aria-live="polite"></p>
         </div>
       </form>
+
+            <section class="reviews-wall" id="reviewsWall" aria-labelledby="reviewsTitle">
+        <div class="reviews-header">
+          <h3 class="reviews-title" id="reviewsTitle">Отзывы одногруппников</h3>
+          <span class="reviews-counter" id="reviewsCounter">0 отзывов</span>
+        </div>
+        <div class="reviews-list" id="reviewsList" aria-live="polite"></div>
+      </section>
+
       <div class="contact-bottom"><span>АННА ЧЕРЕУХИНА</span><span>АНАЛИТИКА · ИИ · ПРОЕКТЫ</span><a href="#top">НАВЕРХ ↑</a></div>
     </section>
   </main>
