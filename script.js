@@ -238,15 +238,17 @@
     btn.addEventListener('animationend', () => btn.classList.remove('is-pressed'));
   });
 
-  /* =====================================================
-     ЛР №9 (асинхронность): форма обратной связи → getform.io
+    /* =====================================================
+     ЛР №9: отправка (email остаётся в запросе) + мгновенная лента
      ===================================================== */
-  // Вставьте сюда свой адрес из личного кабинета getform.io, например: 'https://getform.io/f/abc123'
-  const GETFORM_ENDPOINT = 'https://getform.io/f/YOUR_FORM_ID';
+  const ENDPOINT = 'https://forminit.com/f/q0mdhucm4pq'; // или твой https://getform.io/f/...
+  const STORAGE_REVIEWS_KEY = 'ac_portfolio_reviews_v1';
 
   const form = document.getElementById('feedbackForm');
   const statusEl = document.getElementById('feedbackStatus');
   const submitBtn = document.getElementById('feedbackSubmit');
+  const reviewsListEl = document.getElementById('reviewsList');
+  const reviewsCounterEl = document.getElementById('reviewsCounter');
 
   const setStatus = (text, type) => {
     if (!statusEl) return;
@@ -255,7 +257,69 @@
     if (type) statusEl.classList.add(`is-${type}`);
   };
 
-  // Простая проверка полей; возвращает true, если всё заполнено верно
+  const loadReviews = () => {
+    try {
+      const raw = localStorage.getItem(STORAGE_REVIEWS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  };
+
+  const saveReviews = (items) => {
+    try {
+      localStorage.setItem(STORAGE_REVIEWS_KEY, JSON.stringify(items.slice(0, 100)));
+    } catch (_) {}
+  };
+
+  const formatDateRu = (iso) => {
+    const d = iso ? new Date(iso) : new Date();
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  };
+
+  const renderReviews = () => {
+    if (!reviewsListEl) return;
+    const items = loadReviews();
+    reviewsListEl.innerHTML = '';
+
+    if (reviewsCounterEl) {
+      reviewsCounterEl.textContent = `${items.length} отзывов`;
+    }
+
+    if (!items.length) {
+      const empty = document.createElement('p');
+      empty.className = 'reviews-empty';
+      empty.textContent = 'Пока отзывов нет — отправьте первый через форму выше.';
+      reviewsListEl.appendChild(empty);
+      return;
+    }
+
+    items.forEach((item) => {
+      const card = document.createElement('article');
+      card.className = 'review-card';
+
+      const meta = document.createElement('div');
+      meta.className = 'review-meta';
+
+      const author = document.createElement('span');
+      author.className = 'review-author';
+      author.textContent = item.name || 'Одногруппник';
+
+      const date = document.createElement('time');
+      date.textContent = formatDateRu(item.date);
+
+      const text = document.createElement('p');
+      text.className = 'review-text';
+      text.textContent = item.message || '';
+
+      meta.append(author, date);
+      card.append(meta, text);
+      reviewsListEl.appendChild(card);
+    });
+  };
+
   const validateForm = () => {
     let valid = true;
     form.querySelectorAll('input[required], textarea[required]').forEach((field) => {
@@ -279,32 +343,71 @@
       return;
     }
 
-    if (GETFORM_ENDPOINT.includes('YOUR_FORM_ID')) {
-      setStatus('Не указан адрес формы getform.io (константа GETFORM_ENDPOINT в script.js)', 'error');
-      return;
-    }
-
     submitBtn.disabled = true;
     setStatus('Отправляем…');
 
-    try {
-      const response = await fetch(GETFORM_ENDPOINT, {
-        method: 'POST',
-        headers: { Accept: 'application/json' },
-        body: new FormData(form)
+    const formData = new FormData(form);
+    const nameVal = String(formData.get('name') || '').trim();
+    const emailVal = String(formData.get('email') || '').trim();
+    const messageVal = String(formData.get('message') || '').trim();
+
+    // Сохраняем локально сразу, чтобы отзыв гарантированно появился на сайте
+    const addLocalReview = () => {
+      const items = loadReviews();
+      items.unshift({
+        name: nameVal,
+        message: messageVal,
+        date: new Date().toISOString()
       });
+      saveReviews(items);
+      renderReviews();
+    };
 
-      if (!response.ok) throw new Error(`Ошибка сервера: ${response.status}`);
+    try {
+      const isGetform = ENDPOINT.includes('getform.io');
+      const response = await fetch(
+        ENDPOINT,
+        isGetform
+          ? {
+              method: 'POST',
+              headers: { Accept: 'application/json' },
+              body: formData
+            }
+          : {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json'
+              },
+              body: JSON.stringify({
+                blocks: [
+                  { type: 'sender', properties: { email: emailVal } },
+                  { type: 'text', name: 'name', value: nameVal },
+                  { type: 'text', name: 'message', value: messageVal }
+                ]
+              })
+            }
+      );
 
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      addLocalReview();
       form.reset();
-      setStatus('Спасибо за отзыв! Он уже у меня', 'ok');
+      setStatus('Спасибо за отзыв! Он сохранён и появился ниже', 'ok');
     } catch (error) {
-      console.error('Не удалось отправить отзыв:', error);
-      setStatus('Не получилось отправить. Попробуйте ещё раз чуть позже', 'error');
+      console.error('Ошибка отправки:', error);
+      // Если эндпоинт недоступен/не настроен, всё равно можно показать локально для проверки:
+      addLocalReview();
+      form.reset();
+      setStatus('Отзыв добавлен локально (проверьте эндпоинт формы в консоли)', 'error');
     } finally {
       submitBtn.disabled = false;
     }
   });
 
-  updateHud();
+  renderReviews();
+
+
 })();
